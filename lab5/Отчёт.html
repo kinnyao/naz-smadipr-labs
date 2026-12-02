@@ -1,0 +1,630 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><title>ЛР 5 · Вариант 15</title><style>@page{size:A4;margin:16mm}body{max-width:178mm;margin:auto;color:#171717;font:11pt/1.39 Georgia,serif}section{break-before:page}h1,h2,h4,figcaption{font-family:Arial,sans-serif}h2{font-size:17pt;color:#222;margin:0 0 10pt}h4{margin:8pt 0 2pt}p{margin:7pt 0}table{width:100%;border-collapse:collapse;font:9.5pt Arial}th,td{text-align:left;border:1px solid #aaa;padding:4pt}th,.dag{background:#eee}.dag{padding:6pt}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:7.6pt/1.24 Consolas,monospace;margin:4pt 0}figure{margin:6pt 0}img{width:100%;height:62mm;object-fit:contain}figcaption{font-size:9pt}header{text-align:center;padding-top:16mm}h1{margin-top:42mm;font-size:23pt}footer{margin-top:40mm}img{filter:grayscale(1)}a{color:#222}</style><header>Российский биотехнологический университет (РОСБИОТЕХ)<br>Кафедра АСУБП<h1>Оценка причинного эффекта по данным наблюдений</h1><p>Лабораторная работа № 5 · Вариант 15</p><p>Современные методы анализа данных и принятия решений</p><p style="margin-top:30mm;text-align:right">Выполнил(а) ____________________<br>Группа ____________________</p><footer>Москва · 2026</footer></header><section><h2>1. Как построено сравнение</h2><p>Причинный эффект — разность между фактическим исходом и тем, что произошло бы с теми же людьми или территориями без воздействия. Второй исход приходится оценивать. В четырёх ситуациях способ сравнения определяется тем, как назначалось воздействие.</p>
+<h4>Таблица 1 — Исходные данные и план</h4><table><tr><th>Ситуация</th><th>Как возникает воздействие</th><th>Что оценивается</th></tr><tr><td>Трудоустройство, NSW и CPS</td><td>Случайное назначение в NSW. Для наблюдательного анализа контроль заменён внешней выборкой CPS.</td><td>Изменение дохода участников программы в 1978 г., доллары (ATT).</td></tr><tr><td>Выборы, LMB</td><td>Прошлая победа определяется порогом в 50 % голосов.</td><td>Скачок вероятности следующей победы партии у порога.</td></tr><tr><td>Закон о самообороне, Castle</td><td>Штаты вводят закон в разные годы.</td><td>Изменение логарифма уровня убийств после введения, с учётом населения.</td></tr><tr><td>Табачная политика, Калифорния</td><td>Proposition 99 действует в одном штате с 1989 г.</td><td>Разность фактических продаж сигарет и прогноза без меры, пачек на человека.</td></tr></table>
+<p>Сверка файлов из материалов курса: NSW — 185 участников и 260 контрольных, CPS — 15 992 контроля. LMB содержит 13 588 строк и 14 столбцов, после устранения повторов по округу и году и проверки доли голосов остаётся 7136 выборов. Castle — 550 наблюдений (50 штатов × 11 лет). Smoking — 1209 наблюдений (39 штатов × 31 год). Полный вывод сверки приведён в приложении А.</p>
+<p>Условия варианта 15: склонность к участию оценивается по восьми исходным признакам X0, выборы внутри окна имеют равный вес, для обеих панельных оценок используются веса popwt, для временного плацебо принято ложное начало в 1985 г.</p></section>
+<section><h2>2. Программа трудоустройства: откуда берётся смещение</h2><p>В эксперименте средний доход участников равен 6349,14 долл., контроля — 4554,80. Эталонная разность равна +1794,34. Если заменить контроль людьми из CPS со средним доходом 14 846,66 долл., получается −8497,52 = +1794,34 − 10 291,86. Последнее слагаемое — оценка смещения, возникшего при замене контроля.</p>
+<p><b>Граф причинных связей</b><div class='dag'>Исходные признаки X₀ → участие T → занятость в 1978 г. → доход Y<br>Исходные признаки X₀ → доход Y<br>Участие T → доход Y</div></p>
+<p>Возраст, образование, демографические признаки, семейное положение и прежние доходы измерены до программы. При сопоставлении участников с CPS они связаны и с принадлежностью к группе, и с будущим доходом. Если оставить только работавших в 1978 г., меняется состав групп после воздействия: работали 75,68 % участников и 64,62 % контроля. Полученная разность +1340,84 описывает отобранную часть участников.</p>
+<figure><img src="balance.png"><figcaption>Рисунок 1 — Перекрытие вероятностей участия и баланс признаков</figcaption></figure>
+<h4>Таблица 2 — Стандартизованная разность средних (SMD)</h4><table><tr><th>Показатель</th><th>До / после IPW</th><th>Показатель</th><th>До / после IPW</th></tr><tr><td>Возраст</td><td>−0,796 / +0,059</td><td>Образование</td><td>−0,679 / +0,012</td></tr><tr><td>black</td><td>+2,428 / 0,000</td><td>hisp</td><td>−0,051 / −0,004</td></tr><tr><td>В браке</td><td>−1,233 / +0,015</td><td>Без диплома</td><td>+0,904 / −0,002</td></tr><tr><td>Доход 1974</td><td>−1,569 / −0,012</td><td>Доход 1975</td><td>−1,746 / −0,007</td></tr></table>
+<p>У 14 504 из 15 992 контролей вероятность участия ниже 0,01. При весе e/(1−e) такие наблюдения мало влияют на контрольное среднее. После взвешивания абсолютная SMD не превышает 0,059 по каждому из восьми признаков.</p></section>
+<section><h2>3. Насколько надёжна оценка дохода</h2><h4>Таблица 3 — Доход 1978 г., доллары на участника; интервалы 95 %</h4><table><tr><th>Метод</th><th>Оценка</th><th>Интервал</th></tr><tr><td>Эксперимент NSW</td><td>1794,34</td><td>479,19 … 3109,50</td></tr><tr><td>Линейная регрессия, 8 признаков</td><td>699,13</td><td>−509,51 … 1907,77</td></tr><tr><td>Расширенная регрессия</td><td>1401,77</td><td>172,82 … 2630,72</td></tr><tr><td>Ближайший сосед</td><td>1965,65</td><td>−212,27 … 3337,09</td></tr><tr><td>Взвешивание контроля (IPW)</td><td>1173,44</td><td>46,92 … 2399,72</td></tr><tr><td>Дважды устойчивая оценка (AIPW)</td><td>1459,72</td><td>22,72 … 2896,71</td></tr></table>
+<p>Сопоставление нашло пару для всех 185 участников, использовав 132 разных контроля. Для сопоставления и IPW приведён процентильный бутстреп (300 повторов с переоценкой склонности). Для ближайшего соседа это ориентировочный интервал: повторный выбор одинаковых наблюдений может искажать неопределённость. AIPW сочетает прогноз контрольного дохода с поправкой по склонности. Прогнозы получены на пяти отложенных частях. Склонность строится только по X0, модель дохода использует расширенные признаки.</p>
+<p>По сравнению с разбором курса переход к X0 снизил IPW с 1605,66 до 1173,44: изменились вероятности участия и веса контрольных лиц. Для линейной регрессии приведён коэффициент при участии; трактовка его как ATT требует адекватной модели эффекта.</p>
+<p>Плацебо-проверка: программа не могла изменить доход 1975 г., однако регрессия без признаков, построенных из этого дохода, дала −1057,39 долл. (95 % ДИ от −1600,28 до −514,50). В сравнении NSW с CPS сохраняются признаки отбора.</p>
+<p>Для расширенной регрессии RV = 0,0197. Скрытый фактор, объясняющий около 1,97 % остаточной вариации и участия, и исхода, мог бы свести оценку к нулю. Для сопоставления у признака black частные R² равны 7,48 % с участием и 0,08 % с исходом, у re75 — 0,02 % и 1,06 %. RV рассчитан по обычной МНК-статистике, а интервалы регрессий — по устойчивым ошибкам HC1. Это объясняет отличие RV от значения 0,0174 в методическом примере.</p></section>
+<section><h2>4. Порог на выборах</h2><p>Сравниваются округа, где партия на прошлых выборах едва перешла 50 % или едва проиграла. По обе стороны отдельно проведены прямые. Их вертикальная разность у порога даёт локальную оценку преимущества прошлой победы. В варианте 15 все выборы внутри выбранного окна получают одинаковый вес.</p>
+<h4>Таблица 4 — Чувствительность к полуширине окна</h4><table><tr><th>Окно ±, п.п.</th><th>Выборов</th><th>Скачок, п.п.</th><th>95 % ДИ, п.п.</th></tr><tr><td>2</td><td>482</td><td>51,64</td><td>36,39 … 66,89</td></tr><tr><td>5</td><td>1286</td><td>40,81</td><td>31,16 … 50,46</td></tr><tr><td>10</td><td>2511</td><td>41,65</td><td>35,10 … 48,19</td></tr><tr><td>15</td><td>3681</td><td>47,17</td><td>42,02 … 52,33</td></tr><tr><td>20</td><td>4648</td><td>51,82</td><td>47,42 … 56,23</td></tr></table>
+<figure><img src="threshold.png"><figcaption>Рисунок 2 — Локальные прямые и средние по узким интервалам голосов</figcaption></figure>
+<p>При окне ±5 п.п. получается +40,81 п.п. В примере с треугольным ядром было +46,46 п.п.: равномерное ядро увеличивает относительное влияние выборов у краёв окна. Плотность около порога выглядит симметричной: для окон ±1, ±2 и ±5 п.п. биномиальные p равны 0,428, 0,820 и 0,978. У четырёх ложных порогов (40, 45, 55 и 60 %) интервалы скачков включают ноль.</p>
+<p>Проверка ковариат менее благоприятна: при ±10 п.п. у порога меняются доход округа и доля городского населения. На одинаковых 729 выборах с полными ковариатами в окне ±5 п.п. поправка меняет оценку с 50,39 до 48,32 п.п. Знак сохраняется, но причинный вывод зависит от сравнимости округов у порога.</p></section>
+<section><h2>5. Закон, введённый в разные годы</h2><p>Из 50 штатов 21 ввёл закон в 2005–2009 гг., 29 служат постоянным контролем. По варианту вес popwt постоянен внутри штата: более населённые штаты сильнее влияют на среднее. TWFE включает эффекты штата и года. Метод Каллауэя и Сант’Анны (CS) сравнивает изменение от года перед введением в каждой когорте с изменением в штатах, ещё не принявших закон. В CS взвешены и изменения внутри групп, и объединение когорт по населению.</p>
+<h4>Таблица 5 — Изменение логарифма уровня убийств</h4><table><tr><th>Метод</th><th>Оценка</th><th>95 % ДИ</th><th>Изменение уровня</th></tr><tr><td>TWFE с popwt</td><td>0,0594</td><td>0,0028 … 0,1161</td><td>+6,12 %</td></tr><tr><td>CS с popwt</td><td>0,1095</td><td>0,0583 … 0,1578</td><td>+11,57 %</td></tr></table>
+<figure><img src="events.png"><figcaption>Рисунок 3 — Взвешенные эффекты относительно года перед введением и поточечные 95 % интервалы</figcaption></figure>
+<p>У TWFE ошибки сгруппированы по штатам. Интервалы CS получены за 500 повторов бутстрепа целых штатов. Для процентов применено 100·(exp(оценка)−1). В невзвешенном примере интервал TWFE включал ноль, а взвешенная оценка имеет положительную нижнюю границу. TWFE может использовать уже затронутые штаты для сравнения, когда эффекты неодинаковы во времени.</p>
+<p>За пять лет до введения оценка +0,0670 с интервалом [0,0106; 0,1290]. Для −4, −3 и −2 лет интервалы содержат ноль. Ранняя разница ставит под вопрос параллельность трендов; это одна из нескольких поточечных проверок. Положительные послезаконные оценки нельзя безоговорочно отнести к самому закону.</p></section>
+<section><h2>6. Синтетическая Калифорния</h2><p>Из 38 других штатов подобрана взвешенная комбинация, повторяющая продажи сигарет в Калифорнии до 1989 г. Основные веса: Юта 39,4 %, Монтана 23,2 %, Невада 20,5 %, Коннектикут 10,9 %, Нью-Гэмпшир 4,5 %, Колорадо 1,5 %. Веса неотрицательны, их сумма ограничена близкой к единице. Среднеквадратичная ошибка до меры — 1,66 пачки на человека.</p>
+<figure><img src="california.png"><figcaption>Рисунок 4 — Фактические продажи и прогноз по штатам-донорам</figcaption></figure>
+<p>В 1989–2000 гг. продажи в Калифорнии были ниже синтетического контроля в среднем на 19,51 пачки на человека в год. В 2000 г. разрыв достиг −26,60. Простое сравнение изменений со средним остальных штатов даёт −27,35: этот контроль хуже учитывает исходную траекторию.</p>
+<p>Плацебо по месту: каждый штат по очереди считался затронутым. По отношению ошибок после и до 1989 г. Калифорния третья из 39 (12,44), доля столь же или более экстремальных результатов 3/39 = 0,077. После исключения штатов с исходной ошибкой более чем вдвое выше калифорнийской — третья из 29.</p>
+<p>Плацебо по времени: для ложного начала в 1985 г. веса обучены только на данных по 1984 г. Разрыв в 1985–1988 гг. уже равен −6,13 пачки. Он меньше фактического, но показывает, что некоторая часть расхождения возникала и до программы. Этот тест ограничивает уверенность в приписывании всего разрыва политике.</p></section>
+<section><h2>7. Сводка и интерпретация результатов</h2><h4>Таблица 6 — Что позволяют заключить четыре сравнения</h4><table><tr><th>Ситуация</th><th>Результат</th><th>Главное условие</th></tr><tr><td>Доход после NSW</td><td>Эталон +1794 долл.; IPW +1173 долл.</td><td>Внешний контроль сопоставим по причинам участия и дохода. Плацебо выявляет остаточный отбор.</td></tr><tr><td>Преимущество победителя</td><td>+40,81 п.п. у порога 50 %</td><td>Прочие факторы должны меняться плавно. Для двух ковариат есть признаки скачка.</td></tr><tr><td>Закон о самообороне</td><td>CS +11,57 % после введения</td><td>Без закона тренды когорт должны быть параллельны. Есть отклонение за пять лет до введения.</td></tr><tr><td>Продажи сигарет</td><td>−19,51 пачки на человека в год</td><td>Штаты-доноры воспроизводят траекторию без программы. Ложное начало тоже даёт расхождение.</td></tr></table>
+<p>До программы доход участников был значительно ниже. Простая разность смешала исходное различие с последующим эффектом.</p>
+<p>Сопоставимость обоснована для близких выборов. Оценка относится к окрестности 50 % голосов.</p>
+<p>Если различия уже росли или снижались, послезаконную разницу может объяснять продолжение прежней динамики.</p>
+<p>Для переноса исходного совпадения на будущие годы нужно исключить иные изменения, затронувшие только этот штат. Проверки с ложным местом и временем помогают оценить эту неопределённость.</p>
+<p><b>Источники.</b> Материалы курса СМАДиПР. Методические указания, часть 5 «Причинно-следственный анализ», разделы 5.6–5.9. Расчётный пример lr5_final.py адаптирован под вариант 15. Данные NSW/CPS, LMB, Castle и Smoking из приложенного архива; подготовка CSV по lr5_prepare.py. S. Cunningham, Causal Inference: The Mixtape (2021).</p></section>
+<section><h2>Приложение А. Вывод программы</h2><pre>Python 3.12.14
+numpy 1.26.4
+pandas 2.2.3
+scipy 1.13.1
+scikit-learn 1.5.2
+statsmodels 0.14.2
+matplotlib 3.9.2
+nsw_cps.csv: (16437, 11)
+              человек   re75_ср   re78_ср
+sample treat                             
+CPS    0        15992  13650.80  14846.66
+NSW    0          260   1266.91   4554.80
+       1          185   1532.06   6349.14
+lmb.csv: (13588, 14)  castle.csv: (550, 14)  smoking.csv: (1209, 7)
+эксперимент NSW: участники 6349.14, контроль 4554.80
+  эталонный эффект 1794.34, 95% ДИ [479.19; 3109.50]
+наблюдательная выборка: 185 участников, 15992 контрольных
+  наивная разность средних -8497.52
+  смещение отбора (наивная минус эталон) -10291.86
+SMD до корректировки:
+  age       участники     25.82  CPS     33.23  SMD -0.796
+  educ      участники     10.35  CPS     12.03  SMD -0.679
+  black     участники      0.84  CPS      0.07  SMD  2.428
+  hisp      участники      0.06  CPS      0.07  SMD -0.051
+  marr      участники      0.19  CPS      0.71  SMD -1.233
+  nodegree  участники      0.71  CPS      0.30  SMD  0.904
+  re74      участники   2095.57  CPS  14016.80  SMD -1.569
+  re75      участники   1532.06  CPS  13650.80  SMD -1.746
+эксперимент, только работавшие в 1978 г.: 140 и 168 человек
+  доля работавших: участники 0.7568, контроль 0.6462
+  разность средних 1340.84 (эталон 1794.34)
+регрессия (линейная, 8 факторов):
+  эффект 699.13, 95% ДИ [-509.51; 1907.77], t = 1.1338
+регрессия (расширенная, 15 признаков):
+  эффект 1401.77, 95% ДИ [172.82; 2630.72], t = 2.2356
+склонность: участники от 0.0007 до 0.4839; CPS от 3.82e-06 до 0.4850
+  контрольных с e &lt; 0,01: 14504 из 15992; участников с e &lt; 0,01: 18
+сопоставление: пар 185 из 185, различных контрольных 132, caliper 0.5978
+  ATT 1965.65, бутстрап 95% ДИ [-212.27; 3337.09]
+взвешивание (IPW): ATT 1173.44, бутстрап 95% ДИ [46.92; 2399.72]
+SMD после взвешивания:
+  age       до -0.796  после  0.059
+  educ      до -0.679  после  0.012
+  black     до  2.428  после  0.000
+  hisp      до -0.051  после -0.004
+  marr      до -1.233  после  0.015
+  nodegree  до  0.904  после -0.002
+  re74      до -1.569  после -0.012
+  re75      до -1.746  после -0.007
+DML (AIPW, ATT): 1459.72, 95% ДИ [22.72; 2896.71]
+плацебо-показатель re75 (доход до программы):
+  «эффект» -1057.39, 95% ДИ [-1600.28; -514.50]
+показатель устойчивости RV = 0.0197 (t = 2.5252, df = 16160)
+частный R2 признака black: с исходом 0.0008, с воздействием 0.0748
+частный R2 признака re75 : с исходом 0.0106, с воздействием 0.0002
+выборов: 7136; победа на прошлых выборах: 4167
+наивная разность долей побед: 0.8192
+окно h = 0.02: выборов  482, скачок 0.5164, 95% ДИ [0.3639; 0.6689]
+окно h = 0.05: выборов 1286, скачок 0.4081, 95% ДИ [0.3116; 0.5046]
+окно h = 0.10: выборов 2511, скачок 0.4165, 95% ДИ [0.3510; 0.4819]
+окно h = 0.15: выборов 3681, скачок 0.4717, 95% ДИ [0.4202; 0.5233]
+окно h = 0.20: выборов 4648, скачок 0.5182, 95% ДИ [0.4742; 0.5623]
+все данные, многочлен степени 1: 0.6696, ДИ [0.6429; 0.6963]
+все данные, многочлен степени 4: 0.3917, ДИ [0.3125; 0.4709]
+плотность, ±0.01: слева 108, справа 121, биномиальный p = 0.428
+плотность, ±0.02: слева 238, справа 244, биномиальный p = 0.82
+плотность, ±0.05: слева 644, справа 642, биномиальный p = 0.978
+ковариата realincome (n = 1479): скачок 1771.8535, ДИ [113.9149; 3429.7920]
+ковариата pcturban   (n = 1479): скачок 0.0770, ДИ [0.0318; 0.1222]
+ковариата pctblack   (n = 1479): скачок -0.0006, ДИ [-0.0189; 0.0177]
+h = 0.05, 729 выборов с ковариатами:
+  без ковариат 0.5039 [0.3834; 0.6245]
+  с ковариатами 0.4832 [0.3617; 0.6048]
+h = 0.10, 1479 выборов с ковариатами:
+  без ковариат 0.4976 [0.4154; 0.5797]
+  с ковариатами 0.4842 [0.4015; 0.5668]
+ложный порог 0.40: скачок  0.0079, 95% ДИ [-0.0608;  0.0766]
+ложный порог 0.45: скачок  0.0282, 95% ДИ [-0.0543;  0.1107]
+ложный порог 0.55: скачок -0.0043, 95% ДИ [-0.0792;  0.0705]
+ложный порог 0.60: скачок -0.0311, 95% ДИ [-0.0845;  0.0224]
+effyear
+0       29
+2005     1
+2006    13
+2007     4
+2008     2
+2009     1
+TWFE: 0.0594, 95% ДИ [0.0028; 0.1161] (кластерные ошибки по штатам)
+Callaway, Sant'Anna: 0.1095, бутстрап 95% ДИ [0.0583; 0.1578]
+в процентах: TWFE 6.12 %, CS 11.57 %
+событийный анализ (лет от введения закона):
+  -5:  0.0670  [ 0.0106;  0.1290]
+  -4:  0.0290  [-0.0481;  0.0991]
+  -3:  0.0523  [-0.0050;  0.1137]
+  -2:  0.0388  [-0.0164;  0.1077]
+  +0:  0.0598  [-0.0067;  0.1213]
+  +1:  0.1378  [ 0.0844;  0.2035]
+  +2:  0.1181  [ 0.0446;  0.1788]
+  +3:  0.1264  [ 0.0442;  0.2112]
+  +4:  0.1030  [-0.0046;  0.1861]
+веса синтетической Калифорнии (> 0,001):
+state
+Utah             0.394
+Montana          0.232
+Nevada           0.205
+Connecticut      0.109
+New Hampshire    0.045
+Colorado         0.015
+RMSPE до 1989 г.: 1.6564
+средний разрыв 1989-2000: -19.5136; разрыв в 2000 г.: -26.5967
+простая разность разностей (против среднего 38 штатов): -27.3491
+среднее потребление Калифорнии в 1988 г. 90.1, в 2000 г. 41.6 пачек
+              до  после  отношение
+Missouri    0.44  10.47      23.92
+Virginia    0.82  16.18      19.83
+California  1.66  20.61      12.44
+Nebraska    0.84   8.51      10.09
+Georgia     1.09   9.90       9.06
+место Калифорнии: 3 из 39, p = 3/39 = 0.077
+без штатов с RMSPE до 1989 г. более чем вдвое хуже: место 3 из 29
+плацебо во времени (ложное начало 1985 г.):
+  средний разрыв 1985-1988: -6.1286</pre></section>
+<section><h2>Приложение Б. Код Python</h2><pre># -*- coding: utf-8 -*-
+# Лабораторная работа 5. Оценка эффекта воздействия по данным наблюдений
+# Вариант 15. Основа: расчётный пример из материалов курса.
+# Файлы nsw_cps.csv, lmb.csv, castle.csv, smoking.csv лежат рядом.
+
+# ---------- Блок 1. Загрузка наборов и сверка ----------
+from pathlib import Path
+from importlib.metadata import version
+import platform
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import statsmodels.api as sm
+import numpy as np
+import pandas as pd
+from scipy import stats
+from scipy.optimize import nnls
+from sklearn.linear_model import LogisticRegression
+from sklearn.ensemble import RandomForestClassifier, RandomForestRegressor
+from sklearn.model_selection import KFold
+
+folder = Path(__file__).resolve().parent
+print("Python", platform.python_version())
+for name in ["numpy", "pandas", "scipy", "scikit-learn", "statsmodels", "matplotlib"]:
+    print(name, version(name))
+
+d = pd.read_csv(folder / "nsw_cps.csv")      # ситуация (а)
+lmb = pd.read_csv(folder / "lmb.csv")        # ситуация (б)
+cas = pd.read_csv(folder / "castle.csv")     # ситуация (в)
+smk = pd.read_csv(folder / "smoking.csv")    # ситуация (г)
+
+print("nsw_cps.csv:", d.shape)
+print(d.groupby(["sample", "treat"]).agg(
+    человек=("re78", "size"), re75_ср=("re75", "mean"),
+    re78_ср=("re78", "mean")).round(2).to_string())
+print("lmb.csv:", lmb.shape, " castle.csv:", cas.shape,
+      " smoking.csv:", smk.shape)
+
+
+# Вспомогательные функции, используемые в нескольких блоках
+def ols(y, X, groups=None):
+    """МНК с константой; устойчивые (HC1) или кластерные ошибки."""
+    X = np.column_stack([np.ones(len(y)), X])
+    XtXi = np.linalg.inv(X.T @ X)
+    b = XtXi @ X.T @ y
+    e = y - X @ b
+    if groups is None:
+        meat = (X * e[:, None] ** 2).T @ X
+        meat *= len(y) / (len(y) - X.shape[1])
+    else:
+        s = pd.DataFrame(X * e[:, None]).groupby(groups).sum().values
+        meat = s.T @ s
+    V = XtXi @ meat @ XtXi
+    return b, np.sqrt(np.diag(V)), len(y) - X.shape[1]
+
+
+def smd(x, t, w=None):
+    """Стандартизованная разность средних (формула 7)."""
+    s = np.sqrt((x[t == 1].var(ddof=1) + x[t == 0].var(ddof=1)) / 2)
+    if w is None:
+        m0 = x[t == 0].mean()
+    else:
+        m0 = np.average(x[t == 0], weights=w[t == 0])
+    return (x[t == 1].mean() - m0) / s
+
+
+# ---------- Блок 2. Экспериментальный эталон и наивное сравнение ----------
+nsw = d[d["sample"] == "NSW"]
+y1 = nsw.loc[nsw.treat == 1, "re78"].to_numpy()
+y0 = nsw.loc[nsw.treat == 0, "re78"].to_numpy()
+att_exp = y1.mean() - y0.mean()
+se_exp = np.sqrt(y1.var(ddof=1) / len(y1) + y0.var(ddof=1) / len(y0))
+print("эксперимент NSW: участники %.2f, контроль %.2f"
+      % (y1.mean(), y0.mean()))
+print("  эталонный эффект %.2f, 95%% ДИ [%.2f; %.2f]"
+      % (att_exp, att_exp - 1.96 * se_exp, att_exp + 1.96 * se_exp))
+
+o = pd.concat([nsw[nsw.treat == 1], d[d["sample"] == "CPS"]],
+              ignore_index=True)          # участники NSW + выборка CPS
+y = o.re78.to_numpy()
+T = o.treat.to_numpy()
+naive = y[T == 1].mean() - y[T == 0].mean()
+print("наблюдательная выборка: %d участников, %d контрольных"
+      % (T.sum(), (T == 0).sum()))
+print("  наивная разность средних %.2f" % naive)
+print("  смещение отбора (наивная минус эталон) %.2f" % (naive - att_exp))
+
+# ---------- Блок 3. Баланс до корректировки и «плохой контроль» ----------
+X0 = ["age", "educ", "black", "hisp", "marr", "nodegree", "re74", "re75"]
+print("SMD до корректировки:")
+for v in X0:
+    print("  %-9s участники %9.2f  CPS %9.2f  SMD %6.3f"
+          % (v, o.loc[T == 1, v].mean(), o.loc[T == 0, v].mean(),
+             smd(o[v].to_numpy(), T)))
+# Условие на переменную после воздействия: только работавшие в 1978 г.
+emp = nsw.re78 > 0
+e1 = nsw.loc[emp &amp; (nsw.treat == 1), "re78"]
+e0 = nsw.loc[emp &amp; (nsw.treat == 0), "re78"]
+print("эксперимент, только работавшие в 1978 г.: %d и %d человек"
+      % (len(e1), len(e0)))
+print("  доля работавших: участники %.4f, контроль %.4f"
+      % (emp[nsw.treat == 1].mean(), emp[nsw.treat == 0].mean()))
+print("  разность средних %.2f (эталон %.2f)"
+      % (e1.mean() - e0.mean(), att_exp))
+
+# ---------- Блок 4. Регрессионная корректировка ----------
+o["u74"] = (o.re74 == 0).astype(int)
+o["u75"] = (o.re75 == 0).astype(int)
+o["age2"] = o.age ** 2
+o["educ2"] = o.educ ** 2
+o["re74_2"] = o.re74 ** 2
+o["re75_2"] = o.re75 ** 2
+o["educ_re74"] = o.educ * o.re74
+XF = X0 + ["u74", "u75", "age2", "educ2", "re74_2", "re75_2", "educ_re74"]
+for name, cols in (("линейная, 8 факторов", X0),
+                   ("расширенная, 15 признаков", XF)):
+    b, se, df_ = ols(y, np.column_stack([T, o[cols].to_numpy()]))
+    lo, hi = b[1] - 1.96 * se[1], b[1] + 1.96 * se[1]
+    print("регрессия (%s):\n  эффект %.2f, 95%% ДИ [%.2f; %.2f], t = %.4f"
+          % (name, b[1], lo, hi, b[1] / se[1]))
+t_reg, df_reg = b[1] / se[1], df_
+
+# ---------- Блок 5. Оценка склонности: перекрытие, сопоставление, IPW ----------
+Xs = o[X0].to_numpy()
+mu, sd = Xs.mean(0), Xs.std(0)
+
+
+def pscore(Xm, t):
+    lr = LogisticRegression(C=1e6, max_iter=5000)
+    lr.fit((Xm - mu) / sd, t)
+    return lr.predict_proba((Xm - mu) / sd)[:, 1]
+
+
+def att_match(yv, t, ps):
+    """Ближайший сосед с возвращением по логиту склонности,
+    допустимый радиус сопоставления (caliper) 0,2 ст. откл."""
+    lg = np.log(ps / (1 - ps))
+    cal = 0.2 * lg.std()
+    ic, it = np.where(t == 0)[0], np.where(t == 1)[0]
+    order = ic[np.argsort(lg[ic])]
+    pos = np.clip(np.searchsorted(lg[order], lg[it]), 1, len(order) - 1)
+    left, right = order[pos - 1], order[pos]
+    j = np.where(np.abs(lg[left] - lg[it]) &lt;= np.abs(lg[right] - lg[it]),
+                 left, right)
+    ok = np.abs(lg[j] - lg[it]) &lt;= cal
+    return (yv[it[ok]] - yv[j[ok]]).mean(), ok.sum(), len(set(j[ok])), cal
+
+
+def att_ipw(yv, t, ps):
+    w = ps / (1 - ps)
+    return yv[t == 1].mean() - np.average(yv[t == 0], weights=w[t == 0])
+
+
+e = pscore(Xs, T)
+print("склонность: участники от %.4f до %.4f; CPS от %.2e до %.4f"
+      % (e[T == 1].min(), e[T == 1].max(), e[T == 0].min(), e[T == 0].max()))
+print("  контрольных с e &lt; 0,01: %d из %d; участников с e &lt; 0,01: %d"
+      % ((e[T == 0] &lt; 0.01).sum(), (T == 0).sum(), (e[T == 1] &lt; 0.01).sum()))
+m_att, m_n, m_u, cal = att_match(y, T, e)
+i_att = att_ipw(y, T, e)
+rng = np.random.default_rng(42)
+B = 300
+bm, bi = np.empty(B), np.empty(B)
+for k in range(B):
+    ix = rng.integers(0, len(y), len(y))
+    eb = pscore(Xs[ix], T[ix])
+    bm[k] = att_match(y[ix], T[ix], eb)[0]
+    bi[k] = att_ipw(y[ix], T[ix], eb)
+print("сопоставление: пар %d из %d, различных контрольных %d, caliper %.4f"
+      % (m_n, T.sum(), m_u, cal))
+print("  ATT %.2f, бутстрап 95%% ДИ [%.2f; %.2f]"
+      % ((m_att,) + tuple(np.percentile(bm, [2.5, 97.5]))))
+print("взвешивание (IPW): ATT %.2f, бутстрап 95%% ДИ [%.2f; %.2f]"
+      % ((i_att,) + tuple(np.percentile(bi, [2.5, 97.5]))))
+w_att = e / (1 - e)
+print("SMD после взвешивания:")
+for v in X0:
+    print("  %-9s до %6.3f  после %6.3f"
+          % (v, smd(o[v].to_numpy(), T), smd(o[v].to_numpy(), T, w_att)))
+
+# ---------- Блок 6. Двойное машинное обучение (AIPW для ATT) ----------
+outcome_features = o[XF].to_numpy()
+g0 = np.zeros(len(y))
+ed = np.zeros(len(y))
+rf = dict(n_estimators=300, min_samples_leaf=5, random_state=42, n_jobs=-1)
+for tr, te in KFold(5, shuffle=True, random_state=42).split(Xs):
+    clf = RandomForestClassifier(**rf).fit(Xs[tr], T[tr])
+    ed[te] = clf.predict_proba(Xs[te])[:, 1]
+    c0 = tr[T[tr] == 0]
+    g0[te] = RandomForestRegressor(**rf).fit(outcome_features[c0], y[c0]).predict(outcome_features[te])
+ed = ed.clip(0.01, 0.99)
+p1 = T.mean()
+dml = np.mean(T * (y - g0) - (1 - T) * ed / (1 - ed) * (y - g0)) / p1
+psi = (T * (y - g0) - (1 - T) * ed / (1 - ed) * (y - g0) - T * dml) / p1
+se_dml = psi.std(ddof=1) / np.sqrt(len(y))
+print("DML (AIPW, ATT): %.2f, 95%% ДИ [%.2f; %.2f]"
+      % (dml, dml - 1.96 * se_dml, dml + 1.96 * se_dml))
+
+# ---------- Блок 7. Устойчивость: плацебо-показатель и показатель RV ----------
+Xp = ["age", "educ", "black", "hisp", "marr", "nodegree", "re74", "u74",
+      "age2", "educ2", "re74_2", "educ_re74"]
+b, se, _ = ols(o.re75.to_numpy(), np.column_stack([T, o[Xp].to_numpy()]))
+print("плацебо-показатель re75 (доход до программы):\n"
+      "  «эффект» %.2f, 95%% ДИ [%.2f; %.2f]"
+      % (b[1], b[1] - 1.96 * se[1], b[1] + 1.96 * se[1]))
+# Для RV и частных R² нужны обычные МНК-ошибки; интервалы эффекта выше используют HC1.
+design = sm.add_constant(np.column_stack([T, o[XF].to_numpy()]))
+fit_y = sm.OLS(y, design).fit()
+fit_t = sm.OLS(T, sm.add_constant(o[XF].to_numpy())).fit()
+t_reg = fit_y.tvalues[1]
+f = t_reg / np.sqrt(df_reg)
+rv = 0.5 * (np.sqrt(f ** 4 + 4 * f ** 2) - f ** 2)
+print("показатель устойчивости RV = %.4f (t = %.4f, df = %d)"
+      % (rv, t_reg, df_reg))
+# Для сравнения: частные R^2 измеренных признаков с исходом и с воздействием
+dfY, dfT = fit_y.df_resid, fit_t.df_resid
+for v in ("black", "re75"):
+    tY = fit_y.tvalues[XF.index(v) + 2]
+    tT = fit_t.tvalues[XF.index(v) + 1]
+    print("частный R2 признака %-5s: с исходом %.4f, с воздействием %.4f"
+          % (v, tY ** 2 / (tY ** 2 + dfY), tT ** 2 / (tT ** 2 + dfT)))
+
+
+# ---------- Блок 8. Метод разрывной регрессии ----------
+el = lmb.drop_duplicates(["state", "district", "year"]).dropna(
+    subset=["lagdemvoteshare"])
+xr = el.lagdemvoteshare.to_numpy()
+yr = el.democrat.to_numpy()
+print("выборов: %d; победа на прошлых выборах: %d"
+      % (len(el), (xr >= 0.5).sum()))
+print("наивная разность долей побед: %.4f"
+      % (yr[xr >= 0.5].mean() - yr[xr &lt; 0.5].mean()))
+
+
+def rdd(x, yv, c, h, C=None):
+    """Локальная линейная регрессия с равномерным ядром; скачок и его ошибка.
+    C: необязательная матрица ковариат, добавляемых в регрессию."""
+    k = np.abs(x - c) &lt;= h
+    x0, yy = x[k] - c, yv[k]
+    w = np.ones_like(x0)  # Каждые выборы внутри окна имеют одинаковый вес.
+    dd = (x0 >= 0).astype(float)
+    Z = np.column_stack([np.ones_like(x0), dd, x0, dd * x0]
+                        + ([] if C is None else [C[k]]))
+    A = np.linalg.inv(Z.T @ (Z * w[:, None]))
+    bb = A @ (Z.T @ (w * yy))
+    u = Z * (w * (yy - Z @ bb))[:, None]
+    V = A @ (u.T @ u) @ A
+    return bb[1], np.sqrt(V[1, 1]), k.sum()
+
+
+for h in (0.02, 0.05, 0.10, 0.15, 0.20):
+    tau, s, n = rdd(xr, yr, 0.5, h)
+    print("окно h = %.2f: выборов %4d, скачок %.4f, 95%% ДИ [%.4f; %.4f]"
+          % (h, n, tau, tau - 1.96 * s, tau + 1.96 * s))
+for deg in (1, 4):
+    xc = xr - 0.5
+    dd = (xc >= 0).astype(float)
+    cols = [dd] + [xc ** p for p in range(1, deg + 1)] + \
+           [dd * xc ** p for p in range(1, deg + 1)]
+    b, se, _ = ols(yr.astype(float), np.column_stack(cols))
+    lo, hi = b[1] - 1.96 * se[1], b[1] + 1.96 * se[1]
+    print("все данные, многочлен степени %d: %.4f, ДИ [%.4f; %.4f]"
+          % (deg, b[1], lo, hi))
+
+# ---------- Блок 9. Проверки метода разрывной регрессии ----------
+for h in (0.01, 0.02, 0.05):
+    a = ((xr >= 0.5 - h) &amp; (xr &lt; 0.5)).sum()
+    bq = ((xr >= 0.5) &amp; (xr &lt; 0.5 + h)).sum()
+    print("плотность, ±%.2f: слева %d, справа %d, биномиальный p = %.3g"
+          % (h, a, bq, stats.binomtest(int(bq), int(a + bq)).pvalue))
+for v in ("realincome", "pcturban", "pctblack"):
+    m = el[v].notna().to_numpy()
+    tau, s, n = rdd(xr[m], el[v].to_numpy()[m], 0.5, 0.10)
+    print("ковариата %-10s (n = %d): скачок %.4f, ДИ [%.4f; %.4f]"
+          % (v, n, tau, tau - 1.96 * s, tau + 1.96 * s))
+cv = ["realincome", "pcturban", "pctblack"]
+m = el[cv].notna().all(axis=1).to_numpy()
+C = el.loc[m, cv].to_numpy()
+C = (C - C.mean(0)) / C.std(0)
+for h in (0.05, 0.10):
+    t1, s1, n1 = rdd(xr[m], yr[m], 0.5, h)
+    t2, s2, _ = rdd(xr[m], yr[m], 0.5, h, C)
+    print("h = %.2f, %d выборов с ковариатами:" % (h, n1))
+    print("  без ковариат %.4f [%.4f; %.4f]"
+          % (t1, t1 - 1.96 * s1, t1 + 1.96 * s1))
+    print("  с ковариатами %.4f [%.4f; %.4f]"
+          % (t2, t2 - 1.96 * s2, t2 + 1.96 * s2))
+for c in (0.40, 0.45, 0.55, 0.60):
+    # ложный порог оценивается только по одной стороне настоящего
+    side = xr &lt; 0.5 if c &lt; 0.5 else xr >= 0.5
+    tau, s, n = rdd(xr[side], yr[side], c, 0.05)
+    print("ложный порог %.2f: скачок %7.4f, 95%% ДИ [%7.4f; %7.4f]"
+          % (c, tau, tau - 1.96 * s, tau + 1.96 * s))
+
+
+# ---------- Блок 10. Поэтапное внедрение: TWFE, Callaway–Sant'Anna ----------
+cas["D"] = ((cas.effyear > 0) &amp; (cas.year >= cas.effyear)).astype(int)
+print(cas.groupby("effyear").state.nunique().rename("штатов").to_string())
+
+
+def twfe(df):
+    st = pd.get_dummies(df.state, drop_first=True).astype(float).to_numpy()
+    yr_ = pd.get_dummies(df.year, drop_first=True).astype(float).to_numpy()
+    design = sm.add_constant(np.column_stack([df.D, st, yr_]))
+    fit = sm.WLS(df.l_homicide.to_numpy(), design, weights=df.popwt).fit(
+        cov_type="cluster", cov_kwds={"groups": df.state})
+    return fit.params[1], fit.bse[1]
+
+
+P = cas.pivot(index="state", columns="year", values="l_homicide")
+G = cas.groupby("state").effyear.first()
+YEARS = list(P.columns)
+
+
+weights = cas.groupby("state").popwt.first().loc[P.index].to_numpy()
+assert cas.groupby("state").popwt.nunique().max() == 1
+
+def cs_att(panel, cohort, weight):
+    """Сравниваем изменение от g−1 внутри когорты и в ещё не затронутых штатах."""
+    rows = []
+    for g in np.unique(cohort[cohort > 0]):
+        treated = cohort == g
+        for t in YEARS:
+            if t == g - 1:
+                continue
+            control = ((cohort == 0) | (cohort > max(t, g - 1))) &amp; ~treated
+            if not control.any():
+                continue
+            delta = panel[:, YEARS.index(t)] - panel[:, YEARS.index(g - 1)]
+            att = (np.average(delta[treated], weights=weight[treated])
+                   - np.average(delta[control], weights=weight[control]))
+            rows.append([t - g, att, weight[treated].sum()])
+    result = pd.DataFrame(rows, columns=["event", "att", "weight"])
+    post = result[result.event >= 0]
+    overall = np.average(post.att, weights=post.weight)
+    events = {}
+    for year, part in result.groupby("event"):
+        if -5 &lt;= year &lt;= 4:
+            events[year] = np.average(part.att, weights=part.weight)
+    return overall, pd.Series(events)
+
+tw, tws = twfe(cas)
+panel = P.to_numpy()
+cohort = G.loc[P.index].to_numpy()
+cs, es = cs_att(panel, cohort, weights)
+rng = np.random.default_rng(42)
+bo, bes = [], []
+for k in range(500):
+    # Перевыбираем штат целиком, вместе со всеми годами и весом населения.
+    pick = rng.integers(0, len(panel), len(panel))
+    estimate, event = cs_att(panel[pick], cohort[pick], weights[pick])
+    bo.append(estimate)
+    bes.append(event)
+bes = pd.DataFrame(bes)
+print("TWFE: %.4f, 95%% ДИ [%.4f; %.4f] (кластерные ошибки по штатам)"
+      % (tw, tw - 1.96 * tws, tw + 1.96 * tws))
+print("Callaway, Sant'Anna: %.4f, бутстрап 95%% ДИ [%.4f; %.4f]"
+      % ((cs,) + tuple(np.nanpercentile(bo, [2.5, 97.5]))))
+print("в процентах: TWFE %.2f %%, CS %.2f %%"
+      % ((np.exp(tw) - 1) * 100, (np.exp(cs) - 1) * 100))
+print("событийный анализ (лет от введения закона):")
+for ev, val in es.items():
+    lo, hi = np.nanpercentile(bes[ev], [2.5, 97.5])
+    print("  %+d: %7.4f  [%7.4f; %7.4f]" % (ev, val, lo, hi))
+
+
+# ---------- Блок 11. Синтетический контроль ----------
+S = smk.pivot(index="year", columns="state", values="cigsale")
+PRE = S.index &lt;= 1988                  # Proposition 99 действует с 1989 г.
+
+
+def synth(target, S, pre):
+    """Веса w >= 0 с суммой 1 (штраф M), минимизирующие сумму
+    квадратов отклонений до 1989 г."""
+    yv = S[target].to_numpy()
+    Y0 = S.drop(columns=target).to_numpy()
+    M = 1e4
+    A = np.vstack([Y0[pre], M * np.ones(Y0.shape[1])])
+    w = nnls(A, np.append(yv[pre], M), maxiter=10000)[0]
+    return pd.Series(w, index=S.drop(columns=target).columns), yv - Y0 @ w
+
+
+def rmspe(g):
+    return np.sqrt(np.mean(g ** 2))
+
+
+w_ca, gap = synth("California", S, PRE)
+print("веса синтетической Калифорнии (> 0,001):")
+print(w_ca[w_ca > 0.001].sort_values(ascending=False).round(3).to_string())
+print("RMSPE до 1989 г.: %.4f" % rmspe(gap[PRE]))
+print("средний разрыв 1989-2000: %.4f; разрыв в 2000 г.: %.4f"
+      % (gap[~PRE].mean(), gap[-1]))
+ca, oth = S["California"], S.drop(columns="California").mean(axis=1)
+did = ((ca[~PRE].mean() - ca[PRE].mean())
+       - (oth[~PRE].mean() - oth[PRE].mean()))
+print("простая разность разностей (против среднего 38 штатов): %.4f"
+      % did)
+print("среднее потребление Калифорнии в 1988 г. %.1f, в 2000 г. %.1f пачек"
+      % (ca[1988], ca[2000]))
+
+# ---------- Блок 12. Плацебо в пространстве и во времени ----------
+pl = {}
+for st in S.columns:
+    _, g = synth(st, S, PRE)
+    pl[st] = (rmspe(g[PRE]), rmspe(g[~PRE]), rmspe(g[~PRE]) / rmspe(g[PRE]))
+pl = pd.DataFrame(pl, index=["до", "после", "отношение"]).T.sort_values(
+    "отношение", ascending=False)
+rank = list(pl.index).index("California") + 1
+print(pl.head(5).round(2).to_string())
+print("место Калифорнии: %d из %d, p = %d/%d = %.3f"
+      % (rank, len(pl), rank, len(pl), rank / len(pl)))
+good = pl[pl["до"] &lt;= 2 * pl.loc["California", "до"]]
+r2 = list(good.index).index("California") + 1
+print("без штатов с RMSPE до 1989 г. более чем вдвое хуже: место %d из %d"
+      % (r2, len(good)))
+pre_panel = S.loc[:1988]
+_, fake_gap = synth("California", pre_panel, pre_panel.index &lt;= 1984)
+print("плацебо во времени (ложное начало 1985 г.):")
+print("  средний разрыв 1985-1988: %.4f" % fake_gap[pre_panel.index > 1984].mean())
+
+# Рисунки используют результаты расчёта выше.
+def save(name):
+    plt.tight_layout()
+    plt.savefig(folder / name, dpi=150)
+    plt.close()
+
+fig, axes = plt.subplots(1, 2, figsize=(9, 3.8))
+for flag, name in [(0, "Контроль CPS"), (1, "Участники NSW")]:
+    axes[0].hist(e[T == flag], bins=np.linspace(0, 1, 26), alpha=0.55, density=True, label=name)
+axes[0].set(xlabel="Вероятность участия", ylabel="Плотность", yscale="log")
+axes[0].legend()
+for label, weights_smd in [("До", None), ("После", w_att)]:
+    axes[1].plot([smd(o[v].to_numpy(), T, weights_smd) for v in X0], X0, "o", label=label)
+axes[1].axvline(0, color="gray", lw=1)
+axes[1].set_xlabel("Стандартизованная разность")
+axes[1].legend()
+save("balance.png")
+
+plt.figure(figsize=(7, 3.4))
+for left, right in [(0.45, 0.5), (0.5, 0.55)]:
+    mask = (xr >= left) &amp; (xr &lt; right)
+    line = np.polyfit(xr[mask], yr[mask], 1)
+    plt.plot([left, right], np.polyval(line, [left, right]))
+    for start in np.linspace(left, right, 10, endpoint=False):
+        part = (xr >= start) &amp; (xr &lt; start + 0.005)
+        if part.any():
+            plt.scatter(xr[part].mean(), yr[part].mean(), color="teal", s=18)
+plt.axvline(0.5, ls="--", color="gray")
+plt.xlabel("Доля голосов партии на прошлых выборах")
+plt.ylabel("Доля следующих побед")
+save("threshold.png")
+
+years = es.index.to_numpy()
+lower, upper = np.nanpercentile(bes[years], [2.5, 97.5], axis=0)
+plt.figure(figsize=(7, 3.4))
+plt.vlines(years, lower, upper)
+plt.scatter(years, es, label="Оценка по когортам")
+plt.scatter(-1, 0, marker="s", label="Базовый год")
+plt.axhline(0, ls="--", color="gray")
+plt.xlabel("Годы относительно вступления закона в силу")
+plt.ylabel("Изменение логарифма показателя")
+plt.legend()
+save("events.png")
+
+plt.figure(figsize=(7, 3.4))
+plt.plot(S.index, ca, label="Калифорния")
+plt.plot(S.index, ca - gap, label="Синтетический контроль")
+plt.axvline(1989, ls="--", color="gray")
+plt.xlabel("Год")
+plt.ylabel("Продажи пачек на человека")
+plt.legend()
+save("california.png")</pre></section></html>

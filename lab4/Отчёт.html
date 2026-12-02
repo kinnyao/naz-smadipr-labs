@@ -1,0 +1,216 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><title>ЛР 4 · Вариант 15</title><style>@page{size:A4;margin:16mm}body{max-width:178mm;margin:auto;color:#171717;font:11pt/1.39 Georgia,serif}section{break-before:page}h1,h2,h4,figcaption{font-family:Arial,sans-serif}h2{font-size:17pt;color:#222;margin:0 0 10pt}h4{margin:8pt 0 2pt}p{margin:7pt 0}table{width:100%;border-collapse:collapse;font:9.5pt Arial}th,td{text-align:left;border:1px solid #aaa;padding:4pt}th{background:#eee}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:7.6pt/1.24 Consolas,monospace;margin:4pt 0}figure{margin:6pt 0}img{width:100%;height:65mm;object-fit:contain}figcaption{font-size:9pt}header{text-align:center;padding-top:16mm}h1{margin-top:42mm;font-size:23pt}footer{margin-top:40mm}img{filter:grayscale(1)}a{color:#222}</style><header>Российский биотехнологический университет (РОСБИОТЕХ)<br>Кафедра АСУБП<h1>A/B-тест в Cookie Cats: как положение ворот связано с возвратом игроков</h1><p>Лабораторная работа № 4 · Вариант 15</p><p>Современные методы анализа данных и принятия решений</p><p style="margin-top:30mm;text-align:right">Выполнил(а) ____________________<br>Группа ____________________</p><footer>Москва · 2026</footer></header><section><h2>1. Что проверяется</h2><p>В игре Cookie Cats ворота временно останавливают продвижение игрока. В контрольной версии A первые ворота стоят на 30-м уровне, в тестовой версии B — на 40-м. Нужно решить, оправдан ли перенос. Единица анализа — один игрок. В варианте 15 учитываются все игроки с чётным userid независимо от того, дошли ли они до ворот.</p>
+<p>До сравнения зафиксированы основная метрика — доля игроков, вернувшихся на седьмой день (retention_7), и две дополнительные — удержание на первый день и число сыгранных раундов. Для основной метрики проверяется равенство долей двусторонним тестом с уровнем значимости 0,05. Плановая мощность — 0,80. Все эффекты далее рассчитаны как A − B: положительная разность означает преимущество ворот на 30-м уровне.</p>
+<h4>Таблица 1 — Сверка подвыборки</h4><table><tr><th>Показатель</th><th>gate_30 (A)</th><th>gate_40 (B)</th></tr><tr><td>Игроков</td><td>22 403</td><td>22 563</td></tr><tr><td>Вернулись на 1-й день</td><td>10 096</td><td>9 994</td></tr><tr><td>Вернулись на 7-й день</td><td>4 268</td><td>4 145</td></tr><tr><td>Среднее число раундов</td><td>52,055</td><td>51,761</td></tr><tr><td>Медианное число раундов</td><td>17</td><td>16</td></tr></table>
+<p>Из 90 189 записей отобраны 44 966 уникальных игроков. Пропуски отсутствуют. При плане 50:50 ожидалось по 22 483 игрока. Фактически доля A составила 49,82 %. Критерий χ²(1) = 2 · 80² / 22 483 = 0,5693, p = 0,4505. В подвыборке отклонение от 50:50 укладывается в случайный разброс. Одна проверка численности не устанавливает корректность механизма назначения. В полном каталоге методичка отмечает отклонение (p = 0,00861), причину которого стоит проверить перед решением для всей аудитории.</p></section>
+<section><h2>2. Возврат игроков и неопределённость</h2><p>На седьмой день вернулись 4268 / 22403 = 19,051 % в A и 4145 / 22563 = 18,371 % в B. Разность 0,6802 процентного пункта соответствует относительному снижению на 3,57 % от контрольного уровня. Для z-теста стандартная ошибка рассчитана с общей оценкой доли при равенстве групп. Для 95 % интервала Вальда использованы отдельные оценки долей.</p>
+<h4>Таблица 2 — Сравнение удержания, разность и интервалы в п.п.</h4><table><tr><th>День</th><th>Разность</th><th>95 % ДИ по формуле</th><th>95 % ДИ бутстрепа</th><th>z</th><th>p</th></tr><tr><td>1</td><td>0,7716</td><td>−0,1474 … 1,6907</td><td>−0,1586 … 1,7060</td><td>1,6456</td><td>0,099844</td></tr><tr><td>7</td><td>0,6802</td><td>−0,0407 … 1,4012</td><td>−0,0442 … 1,4026</td><td>1,8493</td><td>0,064409</td></tr></table>
+<figure><img src="retention.png"><figcaption>Рисунок 1 — Оценки разности удержания и 95 % интервалы</figcaption></figure>
+<p>Бутстреп имитирует повторный отбор игроков с возвращением внутри каждой группы. Для признака 0/1 число вернувшихся в таком повторе имеет биномиальное распределение с наблюдаемой долей успехов. По 5000 повторов на метрику дали интервалы, близкие к аналитическим. Оба интервала седьмого дня включают ноль. Данные допускают и небольшое преимущество B, и заметное ухудшение удержания в B.</p></section>
+<section><h2>3. Мощность и число раундов</h2><p>Минимальный обнаружимый эффект — снижение, для которого тест при заданных объёмах имеет мощность 80 %. При фактическом соотношении групп размер эффекта Коэна h = 0,02642. Для удержания седьмого дня с базой 19,051 % это соответствует снижению примерно на 1,027 п.п. Наблюдаемая разница 0,680 п.п. меньше этой величины. Чтобы спланировать следующий эксперимент, рассчитан объём каждой из двух равных групп.</p>
+<h4>Таблица 3 — Игроков на группу при двустороннем α = 0,05 и мощности 80 %</h4><table><tr><th>Метрика</th><th>Снижение 0,5 п.п.</th><th>1 п.п.</th><th>2 п.п.</th></tr><tr><td>День 1</td><td>155 289</td><td>38 780</td><td>9 672</td></tr><tr><td>День 7</td><td>95 855</td><td>23 715</td><td>5 802</td></tr></table>
+<p>Распределение числа раундов асимметрично. Медиана общей выборки равна 16, 90-й процентиль — 135, 99-й — 498,35, максимум — 2961. У 1973 игроков указано ноль раундов. Игрок с 49 854 раундами из полного каталога не вошёл в вариант 15. Максимум подвыборки принадлежит игроку 871500 в группе A, следующее значение — 2438. Оснований удалять запись из основного расчёта нет.</p>
+<h4>Таблица 4 — Проверка устойчивости разности средних раундов</h4><table><tr><th>Игроки</th><th>Среднее A</th><th>Среднее B</th><th>95 % ДИ разности</th><th>p Уэлча</th></tr><tr><td>Все</td><td>52,055</td><td>51,761</td><td>−1,635 … 2,224</td><td>0,7645</td></tr><tr><td>Без одного максимума</td><td>51,926</td><td>51,761</td><td>−1,748 … 2,078</td><td>0,8657</td></tr></table>
+<p>Ранговый критерий Манна — Уитни дал U = 254 612 124 и p = 0,1735. Вероятность превосходства с половинным учётом равенств равна 0,5037. Выбор случайного игрока A даёт примерно равные шансы получить больше или меньше раундов, чем у случайного игрока B.</p></section>
+<section><h2>4. Проверки ложных срабатываний</h2><h4>Таблица 5 — Поправки для семейства из трёх проверок</h4><table><tr><th>Метрика</th><th>Исходное p</th><th>Бонферрони</th><th>Холм</th></tr><tr><td>День 7</td><td>0,064409</td><td>0,193227</td><td>0,193227</td></tr><tr><td>День 1</td><td>0,099844</td><td>0,299532</td><td>0,199688</td></tr><tr><td>Раунды (ранговый тест)</td><td>0,173452</td><td>0,520356</td><td>0,199688</td></tr></table>
+<p>Для заранее выбранного главного показателя вывод уже при исходном p остаётся неопределённым. При совместном анализе трёх показателей обе поправки сохраняют этот вывод.</p>
+<p>В A/A-проверке контрольных игроков 5000 раз случайно делили на две половины. Обе половины играли в одну версию. Получено 243 срабатывания при пороге 0,05 (4,86 %, 95 % ДИ 4,28–5,49 %) и 1,04 % срабатываний при пороге 0,01. Частоты близки к заданным уровням.</p>
+<figure><img src="checks.png"><figcaption>Рисунок 2 — A/A-проверки и частота ложных срабатываний при разных правилах остановки</figcaption></figure>
+<p>В отдельной симуляции обеим группам задана одинаковая вероятность возврата 0,19051. В 2000 экспериментах одна проверка после последней порции данных дала 103 ложных срабатывания (5,15 %). При десяти накопительных проверках с остановкой при первом p < 0,05 их стало 394 (19,70 %). Каждый просмотр даёт дополнительный шанс остановиться на случайном колебании. Порог 0,005 на просмотр снизил долю до 2,55 % (51 случай).</p></section>
+<section><h2>5. Решение и границы применения</h2><p>По удержанию седьмого дня оснований переносить ворота на 40-й уровень нет. Для изученной подвыборки разумно сохранить текущую версию. Если наблюдаемая разница сохранится, на 100 000 сопоставимых новых игроков вернутся примерно на 680 человек меньше. Доверительный интервал допускает от 41 дополнительного возврата до 1401 потерянного при переносе. Это пересчёт оценки, а не наблюдавшиеся потери.</p>
+<p>Вывод относится к игрокам с чётным идентификатором в данном эксперименте. Для решения по всей аудитории следует разобраться с отклонением пропорции групп в полном каталоге. При необходимости различать снижение на 0,5 п.п. можно заранее запланировать новый тест примерно по 95 855 игроков на группу и зафиксировать момент анализа.</p>
+<p>Интервал всё ещё допускает практически заметный вред. Для подтверждения эквивалентности потребовались бы заранее заданные допустимые границы и отдельная проверка.</p>
+<p>Разность долей возврата равна 0,68 п.п. Относительное снижение по отношению к контрольным 19,05 % составляет 3,57 %.</p>
+<p>При остановке на первом p &lt; 0,05 в симуляции частота ошибочных решений выросла почти до 20 %. План проверок и правило остановки задаются заранее.</p>
+<p>Число раундов измерено после назначения версии. Отбор по нему изменил бы состав сравниваемых групп и сам вопрос эксперимента.</p>
+<p><b>Источники.</b> Материалы курса СМАДиПР. Методические указания, часть 4 «A/B-тестирование», разделы 4.5–4.8. Набор Cookie Cats из архива к лабораторной работе. Реализация критериев — SciPy 1.13.1 и statsmodels 0.14.2.</p></section>
+<section><h2>Приложение А. Вывод программы</h2><pre>Python 3.12.14
+numpy 1.26.4
+pandas 2.2.3
+scipy 1.13.1
+statsmodels 0.14.2
+matplotlib 3.9.2
+Строк в каталоге и выборке: 90189 44966
+Уникальных игроков: 44966 пропусков: 0
+Максимум в каталоге: 49854
+Максимум выборки: {'userid': 871500, 'version': 'gate_30', 'sum_gamerounds': 2961, 'retention_1': True, 'retention_7': True}
+Второй максимум: 2438 нулей: 1973
+Процентили 50, 90, 99, 99.9: [  16.    135.    498.35 1079.  ]
+Численности A, B: [22403, 22563] доля A: 0.4982208779967086
+Проверка 50:50: χ²=0.5693, p=0.450530
+Минимальный обнаружимый эффект h=0.02642
+
+retention_1: вернулись [10096, 9994], доли 0.450654, 0.442938
+A−B=0.7716 п.п., ДИ [-0.1474, 1.6907], z=1.6456, p=0.099844
+Бутстреп ДИ, п.п.: [-0.1586  1.706 ]
+Относительное снижение 1.712%, разница на 100000: 771.6
+Обнаружимое снижение: 1.3129 п.п.
+Снижение 0.5 п.п.: по 155289 игроков
+Снижение 1.0 п.п.: по 38780 игроков
+Снижение 2.0 п.п.: по 9672 игроков
+
+retention_7: вернулись [4268, 4145], доли 0.190510, 0.183708
+A−B=0.6802 п.п., ДИ [-0.0407, 1.4012], z=1.8493, p=0.064409
+Бутстреп ДИ, п.п.: [-0.0442  1.4026]
+Относительное снижение 3.571%, разница на 100000: 680.2
+Обнаружимое снижение: 1.0267 п.п.
+Снижение 0.5 п.п.: по 95855 игроков
+Снижение 1.0 п.п.: по 23715 игроков
+Снижение 2.0 п.п.: по 5802 игроков
+Все: средние 52.055, 51.761; медианы 17.0, 16.0
+Уэлч: t=0.2996, p=0.764520, ДИ [-1.635, 2.224]
+Без максимума: средние 51.926, 51.761; медианы 17.0, 16.0
+Уэлч: t=0.1691, p=0.865698, ДИ [-1.748, 2.078]
+Манн–Уитни: U=254612124.0, p=0.173452, A=0.5037
+bonferroni
+  retention_1: p=0.099844, после поправки 0.299532, отклонить H0: False
+  retention_7: p=0.064409, после поправки 0.193227, отклонить H0: False
+  раунды: p=0.173452, после поправки 0.520356, отклонить H0: False
+holm
+  retention_1: p=0.099844, после поправки 0.199688, отклонить H0: False
+  retention_7: p=0.064409, после поправки 0.193227, отклонить H0: False
+  раунды: p=0.173452, после поправки 0.199688, отклонить H0: False
+A/A: p&lt;0.05: 243/5000, доля 0.0486, ДИ [0.0428, 0.0549]
+A/A: p&lt;0.01: 0.0104
+Ложные срабатывания из 2000 (финал, 10 проверок, с поправкой): [103 394  51]</pre></section>
+<section><h2>Приложение Б. Код Python</h2><pre>"""Вариант 15. Сравнение двух версий игры Cookie Cats."""
+from pathlib import Path
+from importlib.metadata import version
+import platform
+
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+from scipy import stats
+from statsmodels.stats.multitest import multipletests
+from statsmodels.stats.power import NormalIndPower
+from statsmodels.stats.proportion import (confint_proportions_2indep, proportion_effectsize,
+                                         proportions_ztest)
+
+folder = Path(__file__).resolve().parent
+alpha = 0.05
+power = 0.80
+
+
+def save(name):
+    plt.tight_layout()
+    plt.savefig(folder / name, dpi=150)
+    plt.close()
+
+
+def main():
+    print("Python", platform.python_version())
+    for name in ["numpy", "pandas", "scipy", "statsmodels", "matplotlib"]:
+        print(name, version(name))
+    catalog = pd.read_csv(folder / "cookie_cats.csv")
+    data = catalog[catalog.userid % 2 == 0]
+    print("Строк в каталоге и выборке:", len(catalog), len(data))
+    print("Уникальных игроков:", data.userid.nunique(), "пропусков:", data.isna().sum().sum())
+    assert data.userid.is_unique and not data.isna().any().any()
+    assert set(data.version) == {"gate_30", "gate_40"}
+    a = data[data.version == "gate_30"]
+    b = data[data.version == "gate_40"]
+    sizes = [len(a), len(b)]
+    rounds = data.sum_gamerounds
+    largest = rounds.idxmax()
+    print("Максимум в каталоге:", catalog.sum_gamerounds.max())
+    print("Максимум выборки:", data.loc[largest].to_dict())
+    print("Второй максимум:", rounds.nlargest(2).iloc[1], "нулей:", (rounds == 0).sum())
+    print("Процентили 50, 90, 99, 99.9:", np.percentile(rounds, [50, 90, 99, 99.9]))
+    print("Численности A, B:", sizes, "доля A:", len(a) / len(data))
+    chi, p = stats.chisquare(sizes)
+    print(f"Проверка 50:50: χ²={chi:.4f}, p={p:.6f}")
+
+    # Все разности ниже считаются в одном направлении: A минус B.
+    planner = NormalIndPower()
+    h = planner.solve_power(nobs1=len(a), ratio=len(b)/len(a), alpha=alpha, power=power)
+    print(f"Минимальный обнаружимый эффект h={h:.5f}")
+    rng = np.random.default_rng(42)
+    names = ["retention_1", "retention_7"]
+    pvalues = []
+    effects, intervals = [], []
+    for metric in names:
+        pa, pb = a[metric].mean(), b[metric].mean()
+        counts = [a[metric].sum(), b[metric].sum()]
+        diff = pa - pb
+        z, p = proportions_ztest(counts, sizes)
+        pvalues.append(p)
+        lo, hi = confint_proportions_2indep(counts[0], sizes[0], counts[1], sizes[1], method="wald")
+        # Для признака 0/1 число успехов при перевыборке имеет биномиальное распределение.
+        boot = (rng.binomial(len(a), pa, 5000) / len(a)
+                - rng.binomial(len(b), pb, 5000) / len(b))
+        print(f"\n{metric}: вернулись {counts}, доли {pa:.6f}, {pb:.6f}")
+        print(f"A−B={diff*100:.4f} п.п., ДИ [{lo*100:.4f}, {hi*100:.4f}], z={z:.4f}, p={p:.6f}")
+        print("Бутстреп ДИ, п.п.:", np.round(np.percentile(boot * 100, [2.5, 97.5]), 4))
+        print(f"Относительное снижение {100*diff/pa:.3f}%, разница на 100000: {diff*100000:.1f}")
+        detectable = pa - np.sin(np.arcsin(np.sqrt(pa)) - h / 2) ** 2
+        print(f"Обнаружимое снижение: {detectable*100:.4f} п.п.")
+        for delta in [0.005, 0.01, 0.02]:
+            size = planner.solve_power(effect_size=proportion_effectsize(pa, pa-delta),
+                                       alpha=alpha, power=power)
+            print(f"Снижение {100*delta:.1f} п.п.: по {int(np.ceil(size))} игроков")
+        effects.append(100*diff)
+        intervals.append(100*(hi-lo)/2)
+    plt.errorbar(effects, ["День 1", "День 7"], xerr=intervals, fmt="o", capsize=5)
+    plt.axvline(0, color="gray", ls="--")
+    plt.margins(y=0.45)
+    plt.xlabel("Разность удержания A − B, п.п. (95 % ДИ)")
+    save("retention.png")
+
+    # Сравниваем все данные, затем исключаем ровно одну строку для проверки устойчивости.
+    for title, part in [("Все", data), ("Без максимума", data.drop(largest))]:
+        x = part.loc[part.version == "gate_30", "sum_gamerounds"]
+        y = part.loc[part.version == "gate_40", "sum_gamerounds"]
+        test = stats.ttest_ind(x, y, equal_var=False)
+        ci = test.confidence_interval()
+        print(f"{title}: средние {x.mean():.3f}, {y.mean():.3f}; медианы {x.median()}, {y.median()}")
+        print(f"Уэлч: t={test.statistic:.4f}, p={test.pvalue:.6f}, ДИ [{ci.low:.3f}, {ci.high:.3f}]")
+    rank = stats.mannwhitneyu(a.sum_gamerounds, b.sum_gamerounds, alternative="two-sided")
+    print(f"Манн–Уитни: U={rank.statistic:.1f}, p={rank.pvalue:.6f}, A={rank.statistic/np.prod(np.array(sizes, dtype=float)):.4f}")
+    names.append("раунды")
+    pvalues.append(rank.pvalue)
+    for method in ["bonferroni", "holm"]:
+        reject, adjusted, _, _ = multipletests(pvalues, alpha=alpha, method=method)
+        print(method)
+        for metric, raw, corrected, decision in zip(names, pvalues, adjusted, reject):
+            print(f"  {metric}: p={raw:.6f}, после поправки {corrected:.6f}, отклонить H0: {decision}")
+
+    # A/A: случайно делим одних и тех же контрольных игроков на две половины.
+    values = a.retention_7.to_numpy()
+    mid = len(values) // 2
+    aa = []
+    for _ in range(5000):
+        shuffled = rng.permutation(values)
+        _, p = proportions_ztest([shuffled[:mid].sum(), shuffled[mid:].sum()], [mid, len(values)-mid])
+        aa.append(p)
+    aa = np.array(aa)
+    hits = int((aa &lt; alpha).sum())
+    ci = stats.binomtest(hits, len(aa)).proportion_ci()
+    print(f"A/A: p&lt;0.05: {hits}/5000, доля {hits/5000:.4f}, ДИ [{ci.low:.4f}, {ci.high:.4f}]")
+    print(f"A/A: p&lt;0.01: {(aa &lt; 0.01).mean():.4f}")
+
+    # В каждой симуляции обе версии имеют одинаковое удержание. Порции накапливаются.
+    block = min(sizes) // 10
+    total = np.arange(1, 11) * block
+    baseline = a.retention_7.mean()
+    false_hits = np.zeros(3, dtype=int)
+    for _ in range(2000):
+        first = rng.binomial(block, baseline, 10).cumsum()
+        second = rng.binomial(block, baseline, 10).cumsum()
+        pooled = (first + second) / (2 * total)
+        z = (first - second) / total / np.sqrt(pooled * (1-pooled) * 2 / total)
+        p = 2 * stats.norm.sf(abs(z))
+        false_hits += [p[-1] &lt; alpha, min(p) &lt; alpha, min(p) &lt; alpha/10]
+    print("Ложные срабатывания из 2000 (финал, 10 проверок, с поправкой):", false_hits)
+    fig, axes = plt.subplots(1, 2, figsize=(9, 3.4))
+    axes[0].hist(aa, bins=np.linspace(0, 1, 21), edgecolor="white")
+    axes[0].set(xlabel="p в A/A-тесте", ylabel="Количество повторов")
+    axes[1].bar(["Финал", "10 проверок", "С поправкой"], false_hits/20)
+    axes[1].axhline(5, color="gray", ls="--")
+    axes[1].set_ylabel("Ложные срабатывания, %")
+    save("checks.png")
+
+
+if __name__ == "__main__":
+    main()</pre></section></html>
